@@ -4,7 +4,7 @@
 
 ## `scripts/private-run.py` — запустить Actions на приватном репо
 
-На приватных репо у аккаунта кончились минуты Actions: джоба даже не стартует
+На приватных репо у аккаунта может кончиться лимит минут Actions: джоба даже не стартует
 («The job was not started because recent account payments have failed or your
 spending limit needs to be increased»). Публичные репо катаются бесплатно.
 Скрипт открывает репо на время одного прогона и обязательно закрывает обратно.
@@ -12,10 +12,10 @@ spending limit needs to be increased»). Публичные репо катаю�
 ```bash
 export GITHUB_TOKEN=...   # admin: переключение видимости + workflow: запуск
 
-python3 scripts/private-run.py --repo crosspostly/seedplan \
+python3 scripts/private-run.py --repo owner/private-repo \
         --workflow vk-cleanup.yml --input mode=list
 
-python3 scripts/private-run.py --repo crosspostly/seedplan \
+python3 scripts/private-run.py --repo owner/private-repo \
         --workflow vk-cleanup.yml --input mode=delete --log-file /tmp/run.log
 
 python3 scripts/private-run.py --restore    # закрыть репо, оставшийся открытым
