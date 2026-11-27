@@ -1,6 +1,11 @@
 name: VK cleanup postponed
 
+# Один и тот же скрипт для двух режимов:
+#   * каждый день в 04:00 UTC (07:00 МСК) — отчёт «что стоит в отложенных»;
+#   * вручную — list / delete.
 on:
+  schedule:
+    - cron: "0 4 * * *"
   workflow_dispatch:
     inputs:
       mode:
@@ -16,15 +21,32 @@ on:
         required: false
         default: ""
 
+permissions:
+  contents: read
+
+concurrency:
+  group: vk-cleanup
+  cancel-in-progress: false
+
 jobs:
   cleanup:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+
+      - name: Проверить, что секрет на месте
+        env:
+          VK_USER_API: ${{ secrets.VK_USER_API }}
+        run: |
+          if [ -z "$VK_USER_API" ]; then
+            echo "::error::В этом репозитории нет секрета VK_USER_API — добавь его в Settings → Secrets → Actions"
+            exit 1
+          fi
+
       - name: Run
         env:
           VK_USER_API: ${{ secrets.VK_USER_API }}
           IDS: ${{ inputs.ids }}
-          MODE: ${{ inputs.mode }}
+          MODE: ${{ inputs.mode || 'list' }}
         run: python3 scripts/vk-cleanup-postponed.py --mode "$MODE" --ids "$IDS"
